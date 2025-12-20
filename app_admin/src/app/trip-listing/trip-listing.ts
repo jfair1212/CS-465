@@ -5,6 +5,8 @@ import { TripCard } from '../trip-card/trip-card';
 import { Trip } from '../models/trip';
 import { TripData } from '../services/trip-data';
 import { Router } from '@angular/router';
+import { Authentication } from '../services/authentication';
+import { ChangeDetectorRef } from '@angular/core';
 
 
 
@@ -24,10 +26,9 @@ export class TripListing implements OnInit{
   message: string = '';
 
   constructor(
-    private tripData: TripData, private router: Router
-  ) {
-    console.log('trip-listing constructor')
-  }
+    private tripData: TripData, private router: Router, private authenticationService: Authentication, private cdr: ChangeDetectorRef
+
+  ) {}
 
   public addTrip(): void {
     this.router.navigate(['add-trip']);
@@ -39,6 +40,7 @@ export class TripListing implements OnInit{
       .subscribe({
         next: (value: any) => {
           this.trips = value;
+          this.cdr.detectChanges();
           if(value.length > 0) {
             this.message = 'There are ' + value.length + ' trips available.';
           }
@@ -59,5 +61,10 @@ export class TripListing implements OnInit{
       this.getStuff();
   }
 
+
+  public isLoggedIn()
+  {
+    return this.authenticationService.isLoggedIn();
+  }
 
 }
